@@ -145,15 +145,11 @@ public final class HtmxRequest {
     /**
      * Returns {@code true} if the request targets a specific element or {@code false} the whole page.
      *
-     * @return if the request targets a specific element or the whole page
-     * @throws NullPointerException if the request type is not available, which means that the request was made with an htmx version older than 4.x
+     * @return if the request targets a specific element or the whole page, or false if the request type is not available
+     * (which means that the request was made with an htmx version older than 4.x)
      * @since 6.0.0
      */
     public boolean isPartialRequest() {
-
-        if (requestType == null) {
-            throw new NullPointerException("Unable to determine if the request is partial because 'HX-Request-Type' header is missing.");
-        }
         return requestType == HtmxRequestType.PARTIAL;
     }
 
@@ -182,14 +178,13 @@ public final class HtmxRequest {
     /**
      * Returns the element name e.g. {@code div} that will receive the response.
      *
-     * @return the name of the element.
-     * @throws NullPointerException if {@link #target} is not available, which means the request header {@code HX-Target} is missing.
+     * @return the name of the element, or null if the request header {@code HX-Target} is missing.
      * @see <a href="https://four.htmx.org/reference/headers/HX-Target">HX-Target</a>
      */
-    public String getTargetElementName() {
+    public @Nullable String getTargetElementName() {
 
         if (target == null) {
-            throw new NullPointerException("Unable to determine the target element name because 'HX-Target' header is missing.");
+            return null;
         }
 
         int index = target.indexOf("#");
@@ -204,13 +199,12 @@ public final class HtmxRequest {
      * Return the ID of the element that will receive the response.
      *
      * @return the ID of the element, or null if it was not passed in {@code HX-Target} header.
-     * @throws NullPointerException if {@link #target} is not available, which means the request header {@code HX-Target} is missing.
      * @see <a href="https://four.htmx.org/reference/headers/HX-Target">HX-Target</a>
      */
     public @Nullable String getTargetElementId() {
 
         if (target == null) {
-            throw new NullPointerException("Unable to determine the target element id because 'HX-Target' header is missing.");
+            return null;
         }
 
         int index = target.indexOf("#");
@@ -236,14 +230,13 @@ public final class HtmxRequest {
     /**
      * The element name e.g. {@code div} that triggered the request.
      *
-     * @return the name of the element.
-     * @throws NullPointerException if {@link #source} is not available, which means the request header {@code HX-Source} is missing.
+     * @return the name of the element, or null if the request header {@code HX-Source} is missing.
      * @see <a href="https://four.htmx.org/reference/headers/HX-Source">HX-Source</a>
      */
-    public String getSourceElementName() {
+    public @Nullable String getSourceElementName() {
 
         if (source == null) {
-            throw new NullPointerException("Unable to determine the source element name because 'HX-Source' header is missing.");
+            return null;
         }
 
         int index = source.indexOf("#");
@@ -258,13 +251,12 @@ public final class HtmxRequest {
      * The ID of the element that triggered the request.
      *
      * @return the ID of the element, or null if it was not passed in {@code HX-Source} header.
-     * @throws NullPointerException if {@link #source} is not available, which means the request header {@code HX-Source} is missing.
      * @see <a href="https://four.htmx.org/reference/headers/HX-Source">HX-Source</a>
      */
     public @Nullable String getSourceElementId() {
 
         if (source == null) {
-            throw new NullPointerException("Unable to determine the source element id because 'HX-Source' header is missing.");
+            return null;
         }
 
         int index = source.indexOf("#");
