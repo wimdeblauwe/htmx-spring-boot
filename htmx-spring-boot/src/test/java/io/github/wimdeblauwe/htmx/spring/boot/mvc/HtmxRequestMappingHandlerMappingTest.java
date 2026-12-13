@@ -32,19 +32,20 @@ public class HtmxRequestMappingHandlerMappingTest {
     }
 
     @Test
-    void testHxRequestShouldBeAppliedForNonBoostedRequest() throws Exception {
-        mockMvc.perform(get("/hx-request-ignore-boosted")
-                                .header(HX_REQUEST.getValue(), "true"))
+    void testHxRequestShouldAcceptBoostedRequest() throws Exception {
+        mockMvc.perform(get("/hx-request-boosted")
+                                .header(HX_REQUEST.getValue(), "true")
+                                .header(HX_BOOSTED.getValue(), "true"))
                .andExpect(status().isOk())
-               .andExpect(content().string("boosted-ignored"));
+               .andExpect(content().string("boosted-accepted"));
     }
 
     @Test
-    void testHxRequestShouldIgnoreBoostedRequest() throws Exception {
-        mockMvc.perform(get("/hx-request-ignore-boosted")
-                                .header(HX_REQUEST.getValue(), "true")
-                                .header(HX_BOOSTED.getValue(), "true"))
-               .andExpect(status().isNotFound());
+    void testHxRequestShouldIgnoreBoostedRequests() throws Exception {
+        mockMvc.perform(get("/hx-request-boosted")
+                                .header(HX_REQUEST.getValue(), "true"))
+               .andExpect(status().isOk())
+               .andExpect(content().string("boosted-ignored"));
     }
 
     @Test
@@ -110,8 +111,15 @@ public class HtmxRequestMappingHandlerMappingTest {
             return "hx-request";
         }
 
+        @HxRequest
+        @GetMapping("/hx-request-boosted")
+        @ResponseBody
+        public String hxRequestAcceptBoosted() {
+            return "boosted-accepted";
+        }
+
         @HxRequest(boosted = false)
-        @GetMapping("/hx-request-ignore-boosted")
+        @GetMapping("/hx-request-boosted")
         @ResponseBody
         public String hxRequestIgnoreBoosted() {
             return "boosted-ignored";
