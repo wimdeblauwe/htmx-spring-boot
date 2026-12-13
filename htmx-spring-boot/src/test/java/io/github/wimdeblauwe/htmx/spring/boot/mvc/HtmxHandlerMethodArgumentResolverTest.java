@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import static io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequestHeader.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -90,7 +89,7 @@ class HtmxHandlerMethodArgumentResolverTest {
     }
 
     @Test
-    void testIsPartialShouldThrowExceptionOnMissingHeader() throws Exception {
+    void testIsPartialShouldReturnFalseOnMissingHeader() throws Exception {
 
         mockMvc.perform(get("/method-arg-resolver")
                                 .header(HX_REQUEST.getValue(), "true"));
@@ -101,9 +100,37 @@ class HtmxHandlerMethodArgumentResolverTest {
         HtmxRequest request = captor.getValue();
         assertThat(request).isNotNull();
         assertThat(request.isHtmxRequest()).isTrue();
-        assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(request::isPartialRequest)
-                .withMessageContaining("'HX-Request-Type' header is missing");
+        assertThat(request.isPartialRequest()).isFalse();
+    }
+
+    @Test
+    void testMissingTargetHeaderReturnsNull() throws Exception {
+
+        mockMvc.perform(get("/method-arg-resolver")
+                                .header(HX_REQUEST.getValue(), "true"));
+
+        ArgumentCaptor<HtmxRequest> captor = ArgumentCaptor.forClass(HtmxRequest.class);
+        verify(service).doSomething(captor.capture());
+
+        HtmxRequest request = captor.getValue();
+        assertThat(request.getTarget()).isNull();
+        assertThat(request.getTargetElementName()).isNull();
+        assertThat(request.getTargetElementId()).isNull();
+    }
+
+    @Test
+    void testMissingSourceHeaderReturnsNull() throws Exception {
+
+        mockMvc.perform(get("/method-arg-resolver")
+                                .header(HX_REQUEST.getValue(), "true"));
+
+        ArgumentCaptor<HtmxRequest> captor = ArgumentCaptor.forClass(HtmxRequest.class);
+        verify(service).doSomething(captor.capture());
+
+        HtmxRequest request = captor.getValue();
+        assertThat(request.getSource()).isNull();
+        assertThat(request.getSourceElementName()).isNull();
+        assertThat(request.getSourceElementId()).isNull();
     }
 
     @Test
