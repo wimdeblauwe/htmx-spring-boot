@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -22,7 +22,7 @@
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
         <error-prone.version>2.42.0</error-prone.version>
-        <nullaway.version>0.14.2</nullaway.version>
+        <nullaway.version>0.14.4</nullaway.version>
     </properties>
 
     <licenses>
