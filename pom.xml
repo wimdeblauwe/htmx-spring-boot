@@ -12,7 +12,7 @@
 
     <groupId>io.github.wimdeblauwe</groupId>
     <artifactId>htmx-spring-boot-parent</artifactId>
-    <version>6.1.0-SNAPSHOT</version>
+    <version>6.1.0</version>
     <packaging>pom</packaging>
     <name>Parent of Spring Boot library for htmx</name>
     <url>https://github.com/wimdeblauwe/htmx-spring-boot</url>
