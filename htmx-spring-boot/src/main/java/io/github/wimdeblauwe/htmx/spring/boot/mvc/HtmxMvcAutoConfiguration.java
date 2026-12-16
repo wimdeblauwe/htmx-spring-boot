@@ -25,7 +25,7 @@ import java.util.List;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class HtmxMvcAutoConfiguration {
 
-    @Bean
+    @Bean(defaultCandidate = false)
     @ConditionalOnMissingBean(name = "htmxJsonMapper")
     JsonMapper htmxJsonMapper() {
         return JsonMapper.builder()
