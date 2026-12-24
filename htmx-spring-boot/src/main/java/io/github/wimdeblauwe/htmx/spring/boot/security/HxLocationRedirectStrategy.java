@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
+import org.springframework.security.web.util.UrlUtils;
 
 import java.io.IOException;
 
@@ -20,6 +21,8 @@ import static org.springframework.http.HttpStatus.OK;
  * including the target URL in the {@link HtmxResponseHeader#HX_LOCATION} header.
  * <p>
  * For non-htmx requests, it delegates to the {@link DefaultRedirectStrategy}.
+ * <p>
+ * For both, a URL that is not absolute is relative to the context path of the application.
  *
  * @author LC Nicolau
  * @see <a href="https://four.htmx.org/reference/headers/HX-Location">HX-Location</a>
@@ -45,8 +48,16 @@ public class HxLocationRedirectStrategy implements RedirectStrategy {
         if (request.getHeader(HX_REQUEST.getValue()) == null) {
             delegate.sendRedirect(request, response, url);
         } else {
-            this.sendHxLocationRedirect(request, response, url);
+            this.sendHxLocationRedirect(request, response, redirectUrl(request, response, url));
         }
+    }
+
+    /**
+     * Same as {@link DefaultRedirectStrategy} does for other requests: everything but an absolute URL is
+     * relative to the context path.
+     */
+    private static String redirectUrl(HttpServletRequest request, HttpServletResponse response, String url) {
+        return response.encodeRedirectURL(UrlUtils.isAbsoluteUrl(url) ? url : request.getContextPath() + url);
     }
 
     protected void sendHxLocationRedirect(HttpServletRequest request, HttpServletResponse response, String url) throws IOException {
