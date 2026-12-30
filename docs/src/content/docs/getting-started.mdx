@@ -25,7 +25,47 @@ attributes. It includes `htmx-spring-boot`.
 
 <DependencySnippet artifact="htmx-spring-boot"/>
 
+## Add htmx to your pages
+
+The library works on the server and does not include the JavaScript of htmx. Add that to your project
+[as you prefer](https://four.htmx.org/docs#installing-htmx), for example with a [WebJar](https://www.webjars.org/):
+
+```xml
+<dependency>
+    <groupId>org.webjars.npm</groupId>
+    <artifactId>htmx.org</artifactId>
+    <version>4.0.2</version>
+</dependency>
+```
+
+Then load it in the `<head>` of your pages:
+
+```html
+<script defer src="/webjars/htmx.org/4.0.2/dist/htmx.min.js"></script>
+```
+
+If you also add the WebJars locator, you don't need the version number in the URL. Spring Boot manages the version of
+this dependency:
+
+```xml
+<dependency>
+    <groupId>org.webjars</groupId>
+    <artifactId>webjars-locator-lite</artifactId>
+</dependency>
+```
+
+```html
+<script defer src="/webjars/htmx.org/dist/htmx.min.js"></script>
+```
+
 ## A first example
+
+This button loads the users into the `div`:
+
+```html
+<button hx-get="/users" hx-target="#users">Load users</button>
+<div id="users"></div>
+```
 
 This controller method is called only if htmx made the request. It also triggers an event in the browser:
 

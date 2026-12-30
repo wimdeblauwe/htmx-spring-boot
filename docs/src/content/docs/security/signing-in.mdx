@@ -8,6 +8,23 @@ htmx provides a special way to send a redirect instruction to the client, keepin
 You can take advantage of this behavior by integrating the `HxLocationRedirectAuthenticationFailureHandler`, `HxLocationRedirectAuthenticationSuccessHandler`, `HxLocationRedirectLogoutSuccessHandler`, `HxLocationRedirectAuthenticationEntryPoint` and/or `HxLocationRedirectAccessDeniedHandler` into the `SecurityFilterChain` bean definition.
 For non-htmx requests, they redirect as usual.
 
+For example, with this login form and logout button in Thymeleaf templates, where `hx:post` also adds the
+[CSRF token](../../thymeleaf/csrf/):
+
+```html
+<form hx:post="@{/login}">
+    <input name="username">
+    <input name="password" type="password">
+    <button type="submit">Sign in</button>
+</form>
+```
+
+```html
+<button hx:post="@{/logout}">Sign out</button>
+```
+
+Configure the handlers like this:
+
 ```java
 @Bean
 public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
