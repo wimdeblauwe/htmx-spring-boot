@@ -5,6 +5,8 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  # The release workflow runs it on its branch after setting the next development version.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -55,11 +57,72 @@ jobs:
       - name: Check links, headings and Markdown copies
         run: pnpm run check
 
-  # Every push to main publishes the docs of its version to gh-pages (/<version>/), and to /current/ when that version
-  # is the newest final release.
+  # Every push to main publishes the docs of its SNAPSHOT to gh-pages (/<version>/). Releases also move /current/
+  # (release.yml calls publish-docs.yml too).
   publish-docs:
     needs: [ build, docs ]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     uses: ./.github/workflows/publish-docs.yml
+
+  # Every build of main updates a draft release named after the pom's version, e.g. 6.2.0-SNAPSHOT. Its notes list every
+  # conventional commit since the last release, i.e. what the next release would contain. Only people with write access
+  # see a draft, and nobody gets an email. No tag is created, no versions change and nothing goes to Maven Central.
+  early-access:
+    needs: [ build, docs ]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: early-access
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Check for a SNAPSHOT version
+        id: version
+        run: |
+          version=$(./mvnw -B -ntp -q -N help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          [[ "$version" == *-SNAPSHOT ]] || echo "::notice::$version is not a SNAPSHOT: no draft release"
+
+      # JReleaser only writes the notes. It finds a release by its tag, which does not work for drafts, so it would add
+      # a new draft every time.
+      - name: Update the draft release
+        if: endsWith(steps.version.outputs.version, '-SNAPSHOT')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JRELEASER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 --exclude='*-*')
+          echo "Release notes from $PREVIOUS_TAG to $VERSION"
+          ./mvnw -B -ntp -N jreleaser:changelog "-Drelease.previous-tag=$PREVIOUS_TAG"
+          options=(--draft --target "$GITHUB_SHA" --title "$VERSION" --notes-file target/jreleaser/release/CHANGELOG.md)
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            gh release edit "$VERSION" "${options[@]}"
+          else
+            gh release create "$VERSION" "${options[@]}"
+          fi
+
+      - name: Keep the JReleaser output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: jreleaser-early-access
+          path: |
+            target/jreleaser/trace.log
+            target/jreleaser/output.properties
+            target/jreleaser/release/CHANGELOG.md
+          if-no-files-found: ignore
+          retention-days: 7

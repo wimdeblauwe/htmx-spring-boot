@@ -29,9 +29,9 @@ GitHub Pages serves the site from the `gh-pages` branch, written by `.github/wor
 
 | Path | What |
 |---|---|
-| `/<version>/` | The docs of every version that `main` had, both releases and SNAPSHOTs |
+| `/<version>/` | The docs of every release and release candidate, and the SNAPSHOT of every push to `main` |
 | `/current/` | The newest final release |
 | `/` | Redirects to `/current/` |
 
-It runs from the Build workflow on `main`, and by hand with a `ref` to rebuild the docs of a tag. Versions that are not
-on the site have their docs in the `README.md` of their tag.
+It runs from the Build workflow on `main`, from the Release workflow, and by hand with a `ref` to rebuild the docs of a
+tag. Versions that are not on the site have their docs in the `README.md` of their tag.
