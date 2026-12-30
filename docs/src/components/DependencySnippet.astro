@@ -1,0 +1,16 @@
+---
+// The dependency on one of the library's artifacts for Maven and Gradle, with the version from the pom.
+import {Code, TabItem, Tabs} from '@astrojs/starlight/components';
+import {gradle, maven} from '../lib/dependency';
+
+interface Props {
+  artifact: string;
+}
+
+const {artifact} = Astro.props;
+---
+
+<Tabs syncKey="build-tool">
+  <TabItem label="Maven"><Code code={maven(artifact)} lang="xml"/></TabItem>
+  <TabItem label="Gradle"><Code code={gradle(artifact)} lang="groovy"/></TabItem>
+</Tabs>

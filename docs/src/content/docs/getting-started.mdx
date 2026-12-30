@@ -1,0 +1,42 @@
+---
+title: Getting started
+description: Add the library to a Spring Boot project, with or without Thymeleaf.
+---
+
+import DependencySnippet from '../../components/DependencySnippet.astro';
+
+The project provides two libraries, which are available on
+[Maven Central](https://mvnrepository.com/artifact/io.github.wimdeblauwe/htmx-spring-boot-thymeleaf).
+Add the one that fits your project. The included Spring Boot auto-configuration enables the htmx integrations.
+
+See the [compatibility table](https://github.com/wimdeblauwe/htmx-spring-boot#compatibility) for the versions of htmx,
+Spring Boot and Java that each version of the library supports.
+
+## With Thymeleaf
+
+`htmx-spring-boot-thymeleaf` provides a [Thymeleaf](https://www.thymeleaf.org/) dialect to easily work with htmx
+attributes. It includes `htmx-spring-boot`.
+
+<DependencySnippet artifact="htmx-spring-boot-thymeleaf"/>
+
+## Without Thymeleaf
+
+`htmx-spring-boot` provides the annotations and helper classes.
+
+<DependencySnippet artifact="htmx-spring-boot"/>
+
+## A first example
+
+This controller method is called only if htmx made the request. It also triggers an event in the browser:
+
+```java
+@HxRequest
+@HxTrigger("usersLoaded")
+@GetMapping("/users")
+public String users() {
+    return "users/list";
+}
+```
+
+Continue with [Mapping requests](../controllers/mapping-requests/) and
+[Response headers](../controllers/response-headers/).

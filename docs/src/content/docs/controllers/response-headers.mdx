@@ -1,0 +1,74 @@
+---
+title: Response headers
+description: Set the htmx response headers with HtmxResponse, special views or annotations.
+---
+
+There are two ways to set [htmx response headers](https://four.htmx.org/reference/headers#response) in controller methods:
+
+- Use [`HtmxResponse`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxResponse.html)
+  as controller method argument, in combination with different views as return value. This is more flexible and allows
+  you to dynamically set the response headers based on the request.
+- Use [annotations](#annotations), e.g. `@HxTrigger`.
+
+## HtmxResponse and views
+
+Most of the headers can be set by using `HtmxResponse` as controller method argument, except for some control flow
+response headers such as [HX-Redirect](https://four.htmx.org/reference/headers/HX-Redirect). For these response headers,
+you have to use a corresponding view as return value of the controller method:
+
+- [`HtmxRedirectView`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxRedirectView.html) - sets the [HX-Redirect](https://four.htmx.org/reference/headers/HX-Redirect) header to do a client-side redirect.
+- [`HtmxLocationRedirectView`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxLocationRedirectView.html) - sets the [HX-Location](https://four.htmx.org/reference/headers/HX-Location) header to do a client-side redirect without reloading the whole page.
+- [`HtmxRefreshView`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxRefreshView.html) - sets the [HX-Refresh](https://four.htmx.org/reference/headers/HX-Refresh) header to do a client-side refresh of the current page.
+
+### Special view names
+
+For these views, there is also a special view name handling if you prefer to return a view name instead of a view instance:
+
+- Redirect URLs can be specified via `redirect:htmx:`, e.g. `redirect:htmx:/path`, which causes htmx to perform a redirect to the specified URL.
+- Location redirect URLs can be specified via `redirect:htmx:location:`, e.g. `redirect:htmx:location:/path`, which causes htmx to perform a client-side redirect without reloading the entire page.
+- A refresh of the current page can be specified using `refresh:htmx`.
+
+```java
+@HxRequest
+@PostMapping("/user/{id}")
+public String user(@PathVariable Long id, @ModelAttribute @Valid UserForm form,
+                   BindingResult bindingResult, RedirectAttributes redirectAttributes,
+                   HtmxResponse htmxResponse) {
+
+    if (bindingResult.hasErrors()) {
+        return "user/form";
+    }
+
+    // update user ...
+    redirectAttributes.addFlashAttribute("successMessage", "User has been successfully updated.");
+    htmxResponse.addTrigger("user-updated");
+
+    return "redirect:htmx:/user/list";
+}
+```
+
+## Annotations
+
+The following annotations can be used on controller methods to set the necessary response headers:
+
+- [`@HxPushUrl`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxPushUrl.html)
+- [`@HxReplaceUrl`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxReplaceUrl.html)
+- [`@HxReselect`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxReselect.html)
+- [`@HxReswap`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxReswap.html)
+- [`@HxRetarget`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxRetarget.html)
+- [`@HxTrigger`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxTrigger.html)
+
+:::note
+Please refer to the related Javadoc to learn more about the available options.
+:::
+
+If you want htmx to trigger an event after the response is processed, you can use the annotation `@HxTrigger` which sets the necessary response header [HX-Trigger](https://four.htmx.org/reference/headers/HX-Trigger):
+
+```java
+@HxRequest
+@HxTrigger("userUpdated") // the event 'userUpdated' will be triggered by htmx
+@GetMapping("/users")
+public String users() {
+    return "view";
+}
+```

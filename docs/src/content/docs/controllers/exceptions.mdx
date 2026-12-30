@@ -1,0 +1,26 @@
+---
+title: Exceptions
+description: Use the htmx request and response headers in exception handlers.
+---
+
+It is also possible to use `HtmxRequest` and `HtmxResponse` as method argument in handler methods annotated with `@ExceptionHandler`:
+
+```java
+@ExceptionHandler(Exception.class)
+public String handleError(Exception ex, HtmxRequest htmxRequest, HtmxResponse htmxResponse) {
+    if (htmxRequest.isHtmxRequest()) {
+        htmxResponse.setRetarget("#error-message");
+    }
+    return "error";
+}
+```
+
+You can also add annotations on an exception handler to set [response headers](../response-headers/#annotations):
+
+```java
+@ExceptionHandler(Exception.class)
+@HxRetarget("#error-message")
+public String handleError(Exception ex) {
+    return "error";
+}
+```

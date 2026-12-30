@@ -1,0 +1,27 @@
+---
+title: Request headers
+description: Read the htmx request headers in a controller method or a template.
+---
+
+To access the various [htmx request headers](https://four.htmx.org/reference/headers#request) in a controller method, you can use the class [`HtmxRequest`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxRequest.html)
+as a controller method argument:
+
+```java
+@GetMapping("/users")
+public String users(HtmxRequest htmxRequest) {
+    if (htmxRequest.isHtmxRequest() && !htmxRequest.isBoosted()) {
+        return "users :: list";
+    }
+    return "users";
+}
+```
+
+The argument is always there. For a request that was not made by htmx, `isHtmxRequest()` returns `false`.
+
+## In a view
+
+The `HtmxRequest` object is also exposed as a model attribute named `htmxRequest`, so you can access it directly in your views, such as Thymeleaf templates:
+
+```html
+<div th:if="${htmxRequest.isHtmxRequest()}">It is an htmx Request</div>
+```
