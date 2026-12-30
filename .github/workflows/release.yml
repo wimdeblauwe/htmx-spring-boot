@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: maven
 
       # The pnpm version comes from docs/package.json (devEngines.packageManager).
@@ -117,11 +117,11 @@ jobs:
           ref: refs/tags/${{ inputs.release-version }}
 
       # Writes the `central` server into settings.xml, with the credentials read from the environment at deploy time.
-      # Java 17, because the release profile requires it: the jars are for Java 17.
+      # Java 25 to build, as everywhere. The jars are for Java 17.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: maven
           server-id: central
           server-username-env-var: MAVEN_CENTRAL_USERNAME
@@ -163,7 +163,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: maven
 
       # The tag exists already, so JReleaser only creates the release (with the notes) on it. The notes start at the
@@ -219,7 +219,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: maven
 
       - name: Set the next development version, commit and push

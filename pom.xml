@@ -21,7 +21,7 @@
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
-        <error-prone.version>2.42.0</error-prone.version>
+        <error-prone.version>2.54.0</error-prone.version>
         <nullaway.version>0.14.4</nullaway.version>
         <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
         <jreleaser-maven-plugin.version>1.27.0</jreleaser-maven-plugin.version>
@@ -165,8 +165,9 @@
                 </executions>
                 <configuration>
                     <rules>
+                        <!-- To build. The library itself runs on java.version -->
                         <requireJavaVersion>
-                            <version>[${java.version}, 22)</version>
+                            <version>[25,)</version>
                         </requireJavaVersion>
                     </rules>
                 </configuration>
@@ -174,9 +175,8 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <!-- Spring Boot's parent sets maven.compiler.release to java.version -->
                 <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
                     <encoding>UTF-8</encoding>
                     <compilerArgs>
                         <arg>-XDcompilePolicy=simple</arg>
@@ -239,6 +239,29 @@
         </plugins>
     </build>
     <profiles>
+        <!-- Run the tests on another JDK than the one that compiles: mvn verify -Dtest.java.version=17. That JDK must be
+             in ~/.m2/toolchains.xml. -->
+        <profile>
+            <id>test-jdk</id>
+            <activation>
+                <property>
+                    <name>test.java.version</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <jdkToolchain>
+                                <version>${test.java.version}</version>
+                            </jdkToolchain>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <!-- Maven Central: mvn -Prelease deploy. Signing uses the Bouncy Castle signer: key and passphrase come from
              MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE, no gpg executable or keyring needed. The credentials are the
              `central` server in settings.xml. -->
@@ -246,25 +269,6 @@
             <id>release</id>
             <build>
                 <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-enforcer-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>enforce-versions</id>
-                                <goals>
-                                    <goal>enforce</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <rules>
-                                <requireJavaVersion>
-                                    <version>[${java.version}, 18)</version>
-                                </requireJavaVersion>
-                            </rules>
-                        </configuration>
-                    </plugin>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
