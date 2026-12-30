@@ -12,7 +12,7 @@
 
     <groupId>io.github.wimdeblauwe</groupId>
     <artifactId>htmx-spring-boot-parent</artifactId>
-    <version>6.1.1</version>
+    <version>6.2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Parent of Spring Boot library for htmx</name>
     <url>https://github.com/wimdeblauwe/htmx-spring-boot</url>
@@ -23,6 +23,17 @@
         <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
         <error-prone.version>2.42.0</error-prone.version>
         <nullaway.version>0.14.4</nullaway.version>
+        <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
+        <jreleaser-maven-plugin.version>1.27.0</jreleaser-maven-plugin.version>
+
+        <!-- The release workflow tags the release commit itself, before the build. JReleaser never creates
+             a tag. -->
+        <release.skip-tag>true</release.skip-tag>
+        <!-- The tag the release notes start from, set by the workflows to the last real release. JReleaser's own
+             choice could be another tag, such as that of a release candidate. -->
+        <release.previous-tag/>
+        <!-- The release notes. The release workflow uses changelog-<version>.tpl instead if that file exists -->
+        <release.changelog-template>src/jreleaser/templates/changelog.tpl</release.changelog-template>
     </properties>
 
     <licenses>
@@ -58,6 +69,89 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>${versions-maven-plugin.version}</version>
+            </plugin>
+            <!-- GitHub releases with release notes from the conventional commits: mvn -N jreleaser:release (-N: only for
+                 this parent project, which stands for the whole library).
+                 For a SNAPSHOT version, the Build workflow only uses jreleaser:changelog, for the notes of a draft release.
+                 Maven Central is not JReleaser's job: see the release profile. -->
+            <plugin>
+                <groupId>org.jreleaser</groupId>
+                <artifactId>jreleaser-maven-plugin</artifactId>
+                <version>${jreleaser-maven-plugin.version}</version>
+                <inherited>false</inherited>
+                <configuration>
+                    <jreleaser>
+                        <project>
+                            <name>htmx-spring-boot</name>
+                            <description>Spring Boot and Thymeleaf library for htmx</description>
+                            <license>Apache-2.0</license>
+                            <inceptionYear>2022</inceptionYear>
+                            <authors>
+                                <author>Wim Deblauwe</author>
+                            </authors>
+                            <links>
+                                <homepage>https://github.com/wimdeblauwe/htmx-spring-boot</homepage>
+                                <documentation>https://wimdeblauwe.github.io/htmx-spring-boot/</documentation>
+                            </links>
+                            <snapshot>
+                                <pattern>.*-SNAPSHOT</pattern>
+                                <!-- The version, not JReleaser's default early-access -->
+                                <label>{{projectVersion}}</label>
+                                <!-- Everything since the last release, not since the previous snapshot -->
+                                <fullChangelog>true</fullChangelog>
+                            </snapshot>
+                        </project>
+                        <release>
+                            <github>
+                                <owner>wimdeblauwe</owner>
+                                <name>htmx-spring-boot</name>
+                                <tagName>{{projectVersion}}</tagName>
+                                <previousTagName>${release.previous-tag}</previousTagName>
+                                <releaseName>{{projectVersion}}</releaseName>
+                                <skipTag>${release.skip-tag}</skipTag>
+                                <overwrite>false</overwrite>
+                                <prerelease>
+                                    <!-- Release candidates are tagged as 5.0.0-rc.1 -->
+                                    <pattern>.*-(SNAPSHOT|[Rr][Cc]\.?\d*|M\d+)</pattern>
+                                </prerelease>
+                                <changelog>
+                                    <formatted>ALWAYS</formatted>
+                                    <preset>conventional-commits</preset>
+                                    <contentTemplate>${release.changelog-template}</contentTemplate>
+                                    <!-- A commit can have several breaking changes. JReleaser only removes the first prefix -->
+                                    <replacers>
+                                        <replacer>
+                                            <search>\nBREAKING CHANGE: </search>
+                                            <replace> </replace>
+                                        </replacer>
+                                    </replacers>
+                                    <skipMergeCommits>true</skipMergeCommits>
+                                    <!-- The version commits of the release workflow -->
+                                    <labelers>
+                                        <labeler>
+                                            <label>release</label>
+                                            <title>regex:^chore\(release\):\s.*</title>
+                                        </labeler>
+                                    </labelers>
+                                    <excludeLabels>
+                                        <excludeLabel>release</excludeLabel>
+                                    </excludeLabels>
+                                    <hide>
+                                        <contributors>
+                                            <contributor>[bot]</contributor>
+                                            <contributor>GitHub</contributor>
+                                        </contributors>
+                                    </hide>
+                                </changelog>
+                            </github>
+                        </release>
+                    </jreleaser>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
@@ -145,6 +239,9 @@
         </plugins>
     </build>
     <profiles>
+        <!-- Maven Central: mvn -Prelease deploy. Signing uses the Bouncy Castle signer: key and passphrase come from
+             MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE, no gpg executable or keyring needed. The credentials are the
+             `central` server in settings.xml. -->
         <profile>
             <id>release</id>
             <build>
@@ -202,10 +299,7 @@
                         <artifactId>maven-gpg-plugin</artifactId>
                         <version>${maven-gpg-plugin.version}</version>
                         <configuration>
-                            <gpgArguments>
-                                <arg>--pinentry-mode</arg>
-                                <arg>loopback</arg>
-                            </gpgArguments>
+                            <signer>bc</signer>
                         </configuration>
                         <executions>
                             <execution>
@@ -226,6 +320,7 @@
                             <deploymentName>htmx-spring-boot - ${project.version}</deploymentName>
                             <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
+                            <waitUntil>published</waitUntil>
                         </configuration>
                     </plugin>
 

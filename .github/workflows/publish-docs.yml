@@ -2,12 +2,13 @@ name: Publish docs
 
 # Publishes the docs site to the gh-pages branch, one directory per version, served by GitHub Pages under
 # https://wimdeblauwe.github.io/htmx-spring-boot/:
-#   /<version>/   the version of every push to main
+#   /<version>/   every release, and the SNAPSHOT of every push to main
 #   /current/     the newest final release
 #   /             redirects to current/
 # The first run creates the gh-pages branch. After that, turn on GitHub Pages for it once: Settings > Pages > Deploy
 # from a branch > gh-pages, / (root).
-# The Build workflow calls this after its jobs passed on main.
+# The Build workflow calls this after its jobs passed on main, and the Release workflow after a release. (Not on
+# `release: published`: a release made with the GITHUB_TOKEN, as JReleaser's is, never triggers a workflow.)
 on:
   # By hand: the docs of a release again (ref = its tag).
   workflow_dispatch:
