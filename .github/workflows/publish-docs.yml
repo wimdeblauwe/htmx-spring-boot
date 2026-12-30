@@ -1,0 +1,142 @@
+name: Publish docs
+
+# Publishes the docs site to the gh-pages branch, one directory per version, served by GitHub Pages under
+# https://wimdeblauwe.github.io/htmx-spring-boot/:
+#   /<version>/   the version of every push to main
+#   /current/     the newest final release
+#   /             redirects to current/
+# The first run creates the gh-pages branch. After that, turn on GitHub Pages for it once: Settings > Pages > Deploy
+# from a branch > gh-pages, / (root).
+# The Build workflow calls this after its jobs passed on main.
+on:
+  # By hand: the docs of a release again (ref = its tag).
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The commit, branch or tag to build the site from; the selected branch when empty
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit, branch or tag to build the site from; the calling run's commit when empty
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  # The path the site is served under.
+  SITE_PATH: /htmx-spring-boot
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Job level, not workflow level: as a called workflow, a workflow-level group would be shared with the caller.
+    concurrency:
+      group: publish-docs
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Determine the version
+        id: version
+        run: |
+          version=$(./mvnw -B -ntp -q -N help:evaluate -Dexpression=project.version -DforceStdout)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::Unexpected version '$version'"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # pnpm (the version in docs/package.json), Node.js and `pnpm install --frozen-lockfile` in docs/, with the pnpm
+      # store cached on the lockfile.
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          working-directory: docs
+          require-lockfile: true
+          cache: true
+          cache-dependency-path: docs/pnpm-lock.yaml
+
+      - name: Check out gh-pages
+        run: |
+          if [[ -n "$(git ls-remote --heads origin gh-pages)" ]]; then
+            git fetch --depth 1 origin gh-pages
+            git worktree add -b gh-pages gh-pages FETCH_HEAD
+          else
+            git worktree add --orphan -b gh-pages gh-pages
+          fi
+
+      - name: Decide whether current/ moves
+        id: current
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [[ ! -d gh-pages/current ]]; then
+            echo "There is no current/ yet: $VERSION becomes the first one"
+            echo "update=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$VERSION" == *-* ]]; then
+            echo "Pre-release $VERSION: current/ stays"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          latest=$(find gh-pages -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)
+          if [[ -n "$latest" && "$(printf '%s\n%s\n' "$latest" "$VERSION" | sort -V | tail -n1)" != "$VERSION" ]]; then
+            echo "$VERSION is older than $latest: current/ stays"
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and copy the versioned site
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          (cd docs && export DOCS_BASE="$SITE_PATH/$VERSION" && pnpm run build && pnpm run check)
+          rm -rf "gh-pages/$VERSION"
+          cp -r docs/dist "gh-pages/$VERSION"
+
+      - name: Build and copy current/
+        if: steps.current.outputs.update == 'true'
+        run: |
+          (cd docs && export DOCS_BASE="$SITE_PATH/current" && pnpm run build && pnpm run check)
+          rm -rf gh-pages/current
+          cp -r docs/dist gh-pages/current
+
+      - name: Root redirect and .nojekyll
+        run: |
+          # Without .nojekyll, GitHub Pages drops Astro's _astro/ directory.
+          touch gh-pages/.nojekyll
+          cat > gh-pages/index.html <<HTML
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>htmx-spring-boot</title>
+          <meta http-equiv="refresh" content="0; url=current/">
+          <link rel="canonical" href="https://wimdeblauwe.github.io$SITE_PATH/current/">
+          <a href="current/">htmx-spring-boot documentation</a>
+          HTML
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        working-directory: gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit -q -m "docs: publish $VERSION"
+          git push origin gh-pages
