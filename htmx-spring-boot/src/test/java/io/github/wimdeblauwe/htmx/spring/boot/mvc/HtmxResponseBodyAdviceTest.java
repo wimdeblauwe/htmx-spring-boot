@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import({ HtmxResponseBodyAdviceIT.TestRestController.class })
+@Import({HtmxResponseBodyAdviceTest.TestRestController.class})
 @AutoConfigureRestTestClient
-public class HtmxResponseBodyAdviceIT {
+public class HtmxResponseBodyAdviceTest {
 
     @Autowired
     RestTestClient webClient;

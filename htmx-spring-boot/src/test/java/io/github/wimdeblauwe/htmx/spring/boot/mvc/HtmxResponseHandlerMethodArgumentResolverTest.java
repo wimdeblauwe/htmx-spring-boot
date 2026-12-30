@@ -25,12 +25,12 @@ import java.util.stream.Stream;
 import static io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxResponseHeader.*;
 
 @SpringBootTest(
-        classes = HtmxResponseHandlerMethodArgumentResolverIT.Application.class,
+        classes = HtmxResponseHandlerMethodArgumentResolverTest.Application.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(HtmxResponseHandlerMethodArgumentResolverIT.TestController.class)
+@Import(HtmxResponseHandlerMethodArgumentResolverTest.TestController.class)
 @AutoConfigureRestTestClient
 @WithMockUser
-public class HtmxResponseHandlerMethodArgumentResolverIT {
+public class HtmxResponseHandlerMethodArgumentResolverTest {
 
     @Autowired
     RestTestClient webClient;
