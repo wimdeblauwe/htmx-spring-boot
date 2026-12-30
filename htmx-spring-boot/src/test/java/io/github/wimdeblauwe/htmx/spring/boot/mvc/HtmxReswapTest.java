@@ -11,13 +11,13 @@ public class HtmxReswapTest {
     @Test
     void testFocusScrollFalse() {
         var reswap = HtmxReswap.innerHtml().focusScroll(false);
-        assertThat(reswap).hasToString("innerHTML focus-scroll:false");
+        assertThat(reswap).hasToString("innerHTML focusScroll:false");
     }
 
     @Test
     void testFocusScrollTrue() {
         var reswap = HtmxReswap.innerHtml().focusScroll(true);
-        assertThat(reswap).hasToString("innerHTML focus-scroll:true");
+        assertThat(reswap).hasToString("innerHTML focusScroll:true");
     }
 
     @Test
@@ -32,7 +32,7 @@ public class HtmxReswapTest {
                                .scroll(HtmxReswap.Position.BOTTOM)
                                .scrollTarget("#target");
 
-        assertThat(reswap).hasToString("innerHTML scroll:#target:bottom");
+        assertThat(reswap).hasToString("innerHTML scroll:bottom scrollTarget:#target");
     }
 
     @Test
@@ -47,7 +47,7 @@ public class HtmxReswapTest {
                                .scroll(HtmxReswap.Position.TOP)
                                .scrollTarget("#target");
 
-        assertThat(reswap).hasToString("innerHTML scroll:#target:top");
+        assertThat(reswap).hasToString("innerHTML scroll:top scrollTarget:#target");
     }
 
     @Test
@@ -68,7 +68,7 @@ public class HtmxReswapTest {
                                .show(HtmxReswap.Position.BOTTOM)
                                .showTarget("#target");
 
-        assertThat(reswap).hasToString("innerHTML show:#target:bottom");
+        assertThat(reswap).hasToString("innerHTML show:bottom showTarget:#target");
     }
 
     @Test
@@ -83,7 +83,7 @@ public class HtmxReswapTest {
                                .show(HtmxReswap.Position.TOP)
                                .showTarget("#target");
 
-        assertThat(reswap).hasToString("innerHTML show:#target:top");
+        assertThat(reswap).hasToString("innerHTML show:top showTarget:#target");
     }
 
     @Test
@@ -123,6 +123,18 @@ public class HtmxReswapTest {
     void testTarget() {
         var reswap = HtmxReswap.innerHtml().target("#container");
         assertThat(reswap).hasToString("innerHTML target:#container");
+    }
+
+    @Test
+    void testSelectorsWithSpacesOrCommasAreQuoted() {
+        var reswap = HtmxReswap.innerHtml()
+                               .scroll(HtmxReswap.Position.TOP)
+                               .scrollTarget("closest div")
+                               .show(HtmxReswap.Position.TOP)
+                               .showTarget("#a,#b")
+                               .target("find [title=\"x\"]");
+
+        assertThat(reswap).hasToString("innerHTML scroll:top scrollTarget:\"closest div\" show:top showTarget:\"#a,#b\" target:'find [title=\"x\"]'");
     }
 
     @Test
