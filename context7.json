@@ -1,0 +1,22 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "htmx-spring-boot",
+  "description": "Spring Boot and Thymeleaf library for htmx: annotations, method arguments, views, Spring Security handlers and a Thymeleaf dialect.",
+  "folders": [],
+  "excludeFolders": ["docs/scripts", "docs/src/components", "docs/src/lib", "docs/src/pages", "htmx-spring-boot/src", "htmx-spring-boot-thymeleaf/src", "target", ".github", ".mvn"],
+  "rules": [
+    "Version 6 and later are for htmx 4. Use version 5 for htmx 2.",
+    "Add io.github.wimdeblauwe:htmx-spring-boot-thymeleaf in a project with Thymeleaf templates, and io.github.wimdeblauwe:htmx-spring-boot in any other project; no extra configuration is needed to get started.",
+    "Use @HxRequest on a controller method that must only handle requests made by htmx.",
+    "Use HtmxRequest as a controller method argument to read the htmx request headers, and HtmxResponse to set the htmx response headers.",
+    "Return redirect:htmx:/path, redirect:htmx:location:/path or refresh:htmx as the view name for the HX-Redirect, HX-Location and HX-Refresh headers.",
+    "Return several HTML fragments with Spring's FragmentsRendering or Collection<ModelAndView>.",
+    "In Thymeleaf templates, write hx:get with a colon when the value has a Thymeleaf expression, and hx-get with a hyphen when it is static.",
+    "Use hx:post, hx:put, hx:patch or hx:delete to send the CSRF token of Spring Security automatically.",
+    "Use HxRedirectToPageAuthenticationEntryPoint and HxRedirectToPageAccessDeniedHandler to handle htmx requests after the session expired."
+  ],
+  "previousVersions": [
+    { "tag": "5.2.0" },
+    { "tag": "4.0.3" }
+  ]
+}

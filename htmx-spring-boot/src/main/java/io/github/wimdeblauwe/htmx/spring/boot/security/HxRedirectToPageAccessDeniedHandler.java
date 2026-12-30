@@ -16,9 +16,9 @@ import java.io.IOException;
  * Answers an htmx request whose CSRF token is missing on the server, because the session that held it expired, with
  * {@link HttpStatus#FORBIDDEN} and {@code HX-Redirect} to the page the request was made from.
  * <p>
- * Without it, a POST (or PUT, PATCH, DELETE) after the session expired gets a plain 403, which htmx does not swap:
- * nothing happens on the page. With it, the browser loads the page as a normal navigation, the application's entry
- * point asks the user to sign in, and the page is the request to return to.
+ * Without it, a POST (or PUT, PATCH, DELETE) after the session expired gets a plain 403, and htmx swaps that error
+ * response into the request's target. With it, the browser loads the page as a normal navigation, the application's
+ * entry point asks the user to sign in, and the page is the request to return to.
  * <p>
  * Every other denial, including a signed-in user without the required role, goes to the delegate
  * ({@link AccessDeniedHandlerImpl} by default, or the handler your application had). Set it as the access denied

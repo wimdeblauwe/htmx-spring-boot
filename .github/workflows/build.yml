@@ -1,11 +1,13 @@
 name: Build
 
 on:
+  # main only: a branch with a pull request is built by the pull_request event, which would otherwise run it twice.
   push:
-    branches:
-      - '**'
-  pull_request:
     branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -15,14 +17,49 @@ jobs:
         java: [ 17, 21 ]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Setup java ${{ matrix.java }}
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: 'maven'
+          cache: maven
 
       - name: Build with Maven
-        run: ./mvnw -B -ntp verify
+        run: ./mvnw -B -ntp clean verify
+
+  docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    env:
+      # As published, so the check covers the base path in every link.
+      DOCS_BASE: /htmx-spring-boot/current
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm (the version in docs/package.json), Node.js and `pnpm install --frozen-lockfile` in docs/, with the pnpm
+      # store cached on the lockfile.
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          working-directory: docs
+          require-lockfile: true
+          cache: true
+          cache-dependency-path: docs/pnpm-lock.yaml
+
+      - name: Build the docs site
+        run: pnpm run build
+
+      - name: Check links, headings and Markdown copies
+        run: pnpm run check
+
+  # Every push to main publishes the docs of its version to gh-pages (/<version>/), and to /current/ when that version
+  # is the newest final release.
+  publish-docs:
+    needs: [ build, docs ]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-docs.yml

@@ -1,0 +1,24 @@
+{
+  "name": "htmx-spring-boot-docs",
+  "private": true,
+  "type": "module",
+  "description": "The htmx-spring-boot documentation site (Astro + Starlight).",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0"
+    }
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  }
+}
