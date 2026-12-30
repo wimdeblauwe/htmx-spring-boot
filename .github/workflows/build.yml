@@ -16,19 +16,22 @@ jobs:
     name: "Build with ${{ matrix.java }}"
     strategy:
       matrix:
-        java: [ 17, 21 ]
+        java: [ 17, 21, 25 ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
+      # The last version is the default: 25 compiles, the tests run on the version of the matrix (a Maven toolchain).
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: |
+            ${{ matrix.java }}
+            25
           cache: maven
 
       - name: Build with Maven
-        run: ./mvnw -B -ntp clean verify
+        run: ./mvnw -B -ntp clean verify -Dtest.java.version=${{ matrix.java }}
 
   docs:
     runs-on: ubuntu-latest
@@ -86,7 +89,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: maven
 
       - name: Check for a SNAPSHOT version
