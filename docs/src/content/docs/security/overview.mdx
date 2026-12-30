@@ -7,7 +7,8 @@ Spring Security answers requests with redirects and error pages that are meant f
 The library has classes for two situations:
 
 - **An htmx request after the session expired.** Without help, the login page is swapped into the request's target,
-  or a POST fails its CSRF check and nothing happens. See [After the session expired](../expired-session/).
+  or a POST fails its CSRF check and the error response is swapped into it. See
+  [After the session expired](../expired-session/).
 - **A login form that is itself submitted with htmx.** Without help, htmx swaps the page Spring Security redirects to
   after signing in, signing out or a failed attempt into the form's target. See [Signing in with htmx](../signing-in/).
 

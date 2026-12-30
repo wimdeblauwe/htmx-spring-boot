@@ -28,3 +28,25 @@ Use the attributes with a colon. The library does not see a static attribute suc
 :::
 
 You can do the same for [your own attributes](../dialect/#custom-attributes).
+
+## Requests without these attributes
+
+For static attributes, or requests from your own JavaScript with `htmx.ajax()`, add the token to every htmx request
+instead. Put it in the `<head>` of the page:
+
+```html
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+```
+
+And add it to the headers when htmx prepares a request:
+
+```js
+document.addEventListener('htmx:config:request', event => {
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const headerName = document.querySelector('meta[name="_csrf_header"]').content;
+    event.detail.ctx.request.headers[headerName] = token;
+});
+```
+
+This also works with `htmx-spring-boot` and another template engine, if you write the `<meta>` tags in its syntax.

@@ -5,7 +5,7 @@ description: Send the user to the login page when an htmx request is made after 
 
 When the session has expired, an htmx request gets Spring Security's normal answer, which htmx cannot follow:
 a GET is redirected to the login page, which htmx swaps into the request's target, and a POST (or PUT, PATCH,
-DELETE) fails its CSRF check with a 403, which htmx does not swap, so nothing happens on the page.
+DELETE) fails its CSRF check with a 403, and htmx swaps that error response into the target too.
 On top of that, the htmx request's URL is saved as the request to return to after signing in, and it may be a fragment
 endpoint.
 
