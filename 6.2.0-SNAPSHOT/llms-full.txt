@@ -1,0 +1,1069 @@
+# htmx-spring-boot
+
+> Spring Boot and Thymeleaf library for htmx. The complete documentation.
+
+Version 6.2.0-SNAPSHOT.
+
+## Introduction
+
+> Spring Boot and Thymeleaf library for htmx 4.x and later.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/
+
+The project simplifies the integration of [htmx](https://four.htmx.org/) with [Spring Boot](https://spring.io/projects/spring-boot) / [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html) applications.
+It provides a set of views, annotations, and argument resolvers for controllers to easily handle htmx-related request and response headers.
+This ensures seamless interaction between the frontend and backend, especially for dynamic content updates via htmx.
+
+Additionally, the project includes a custom [Thymeleaf](https://www.thymeleaf.org/) dialect to enable smooth rendering of htmx-specific attributes within Thymeleaf templates.
+With these tools, developers can quickly implement htmx-driven interactions, such as AJAX-based partial page updates, with minimal configuration.
+
+> **Note**
+>
+> For htmx 2.x support, please refer to the [5.x branch](https://github.com/wimdeblauwe/htmx-spring-boot/tree/5.x).
+
+[Getting started](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/getting-started.md) shows how to add it to your project.
+
+### What you can do with it
+
+- [Map requests](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/mapping-requests.md) that are made by htmx to their own controller methods.
+- Read the [htmx request headers](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/request-headers.md) in a controller method or a template.
+- Set the [htmx response headers](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/response-headers.md) with a method argument, a view or an annotation.
+- Return several [HTML fragments](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/html-fragments.md) in one response.
+- Handle an [expired session](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/expired-session.md) and [sign in with htmx](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/signing-in.md) when you use Spring Security.
+- Use Thymeleaf expressions in [htmx attributes](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/dialect.md), with [automatic CSRF tokens](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/csrf.md).
+
+### Articles
+
+Links to articles and blog posts about this library:
+
+- [Redirect attributes with Spring MVC and htmx](https://www.wimdeblauwe.com/blog/2024/11/19/redirect-attributes-with-spring-mvc-and-htmx/)
+- [Release 1.0.0 and 2.0.0 of htmx-spring-boot-thymeleaf](https://www.wimdeblauwe.com/blog/2022/12/11/release-1.0.0-and-2.0.0-of-htmx-spring-boot-thymeleaf/)
+- [Htmx authentication error handling](https://www.wimdeblauwe.com/blog/2022/10/04/htmx-authentication-error-handling/)
+- [Thymeleaf and htmx with out of band swaps](https://www.wimdeblauwe.com/blog/2022/06/15/thymeleaf-and-htmx-with-out-of-band-swaps/)
+
+### Support
+
+If you have problems with the library, or you are missing a feature, feel free to create an
+[issue on GitHub](https://github.com/wimdeblauwe/htmx-spring-boot/issues).
+
+---
+
+## Getting started
+
+> Add the library to a Spring Boot project, with or without Thymeleaf.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/getting-started/
+
+The project provides two libraries, which are available on
+[Maven Central](https://mvnrepository.com/artifact/io.github.wimdeblauwe/htmx-spring-boot-thymeleaf).
+Add the one that fits your project. The included Spring Boot auto-configuration enables the htmx integrations.
+
+See the [compatibility table](https://github.com/wimdeblauwe/htmx-spring-boot#compatibility) for the versions of htmx,
+Spring Boot and Java that each version of the library supports.
+
+### With Thymeleaf
+
+`htmx-spring-boot-thymeleaf` provides a [Thymeleaf](https://www.thymeleaf.org/) dialect to easily work with htmx
+attributes. It includes `htmx-spring-boot`.
+
+Maven:
+
+```xml
+<dependency>
+    <groupId>io.github.wimdeblauwe</groupId>
+    <artifactId>htmx-spring-boot-thymeleaf</artifactId>
+    <version>6.2.0-SNAPSHOT</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'io.github.wimdeblauwe:htmx-spring-boot-thymeleaf:6.2.0-SNAPSHOT'
+```
+
+### Without Thymeleaf
+
+`htmx-spring-boot` provides the annotations and helper classes.
+
+Maven:
+
+```xml
+<dependency>
+    <groupId>io.github.wimdeblauwe</groupId>
+    <artifactId>htmx-spring-boot</artifactId>
+    <version>6.2.0-SNAPSHOT</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'io.github.wimdeblauwe:htmx-spring-boot:6.2.0-SNAPSHOT'
+```
+
+### Add htmx to your pages
+
+The library works on the server and does not include the JavaScript of htmx. Add that to your project
+[as you prefer](https://four.htmx.org/docs#installing-htmx), for example with a [WebJar](https://www.webjars.org/):
+
+```xml
+<dependency>
+    <groupId>org.webjars.npm</groupId>
+    <artifactId>htmx.org</artifactId>
+    <version>4.0.2</version>
+</dependency>
+```
+
+Then load it in the `<head>` of your pages:
+
+```html
+<script defer src="/webjars/htmx.org/4.0.2/dist/htmx.min.js"></script>
+```
+
+If you also add the WebJars locator, you don't need the version number in the URL. Spring Boot manages the version of
+this dependency:
+
+```xml
+<dependency>
+    <groupId>org.webjars</groupId>
+    <artifactId>webjars-locator-lite</artifactId>
+</dependency>
+```
+
+```html
+<script defer src="/webjars/htmx.org/dist/htmx.min.js"></script>
+```
+
+### A first example
+
+This button loads the users into the `div`:
+
+```html
+<button hx-get="/users" hx-target="#users">Load users</button>
+<div id="users"></div>
+```
+
+This controller method is called only if htmx made the request. It also triggers an event in the browser:
+
+```java
+@HxRequest
+@HxTrigger("usersLoaded")
+@GetMapping("/users")
+public String users() {
+    return "users/list";
+}
+```
+
+Continue with [Mapping requests](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/mapping-requests.md) and
+[Response headers](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/response-headers.md).
+
+---
+
+## Mapping requests
+
+> Call a controller method only for requests that are made by htmx.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/mapping-requests/
+
+Controller methods can be annotated with
+[`@HxRequest`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HxRequest.html)
+to be selected only if it is a htmx-based request.
+
+This button makes htmx send a request to `/users`:
+
+```html
+<button hx-get="/users">Load users</button>
+```
+
+The following method is called for that request, but not if the user opens `/users` in the browser:
+
+```java
+@HxRequest
+@GetMapping("/users")
+public String users() {
+    return "view";
+}
+```
+> **Tip**
+>
+> This annotation allows composition if you want to combine them.
+> For example, you can combine annotations to create a custom `@HxGetMapping`.
+
+### By triggering element
+
+If you want to restrict the invocation of a controller method to a specific triggering element, set the `value` of
+`@HxRequest`, or `source` if you want to be explicit. It is compared with the
+[HX-Source](https://four.htmx.org/reference/headers/HX-Source) header, which has the format `tag#id`, or only the tag
+name for an element without an ID.
+
+For this button, the header is `button#my-element`:
+
+```html
+<button id="my-element" hx-get="/users">Load users</button>
+```
+
+So this method is called for that button only:
+
+```java
+@HxRequest("button#my-element")
+@GetMapping("/users")
+public String users() {
+    return "view";
+}
+```
+
+### By target element
+
+If you want to restrict the invocation of a controller method to a specific target element, set `target`. It is compared
+with the [HX-Target](https://four.htmx.org/reference/headers/HX-Target) header, which has the same format.
+
+For this button, the header is `div#my-target`:
+
+```html
+<button hx-get="/users" hx-target="#my-target">Load users</button>
+<div id="my-target"></div>
+```
+
+So this method is called for every element that puts the response in that `div`:
+
+```java
+@HxRequest(target = "div#my-target")
+@GetMapping("/users")
+public String users() {
+    return "view";
+}
+```
+
+### Boosted and history restore requests
+
+- Boosted requests (`hx-boost`) are included. Use `@HxRequest(boosted = false)` to exclude them.
+- Requests for history restoration are not included, because they need the full page. Use
+  `@HxRequest(historyRestoreRequest = true)` to include them.
+
+---
+
+## Request headers
+
+> Read the htmx request headers in a controller method or a template.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/request-headers/
+
+To access the various [htmx request headers](https://four.htmx.org/reference/headers#request) in a controller method, you can use the class [`HtmxRequest`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxRequest.html)
+as a controller method argument.
+
+For example, a page can have a button that only refreshes the list:
+
+```html
+<button hx-get="/users" hx-target="#user-list">Refresh</button>
+<div id="user-list"></div>
+```
+
+The controller method returns the list for that button, and the full page if the user opens `/users` in the browser,
+clicks a boosted link or uses the back button:
+
+```java
+@GetMapping("/users")
+public String users(HtmxRequest htmxRequest) {
+    if (htmxRequest.isPartialRequest()) {
+        return "users :: list";
+    }
+    return "users";
+}
+```
+
+The argument is always there. For a request that was not made by htmx, `isHtmxRequest()` returns `false`.
+
+### Methods
+
+| Method | Header | What it returns |
+|---|---|---|
+| `isHtmxRequest()` | `HX-Request` | Whether htmx made the request |
+| `isPartialRequest()` | `HX-Request-Type` | Whether the response is for a part of the page. It is `false` if htmx needs the full page: the target is the `body`, or the element uses `hx-select` |
+| `isBoosted()` | `HX-Boosted` | Whether the request comes from a link or form with `hx-boost` |
+| `isHistoryRestoreRequest()` | `HX-History-Restore-Request` | Whether htmx loads the page again for the back or forward button |
+| `getCurrentUrl()` | `HX-Current-URL` | The URL that the browser shows |
+| `getSource()` | `HX-Source` | The element that made the request, such as `button#save` |
+| `getSourceElementName()` | `HX-Source` | Only the tag name, such as `button` |
+| `getSourceElementId()` | `HX-Source` | Only the ID, such as `save` |
+| `getTarget()` | `HX-Target` | The element that receives the response, such as `div#user-list` |
+| `getTargetElementName()` | `HX-Target` | Only the tag name, such as `div` |
+| `getTargetElementId()` | `HX-Target` | Only the ID, such as `user-list` |
+| `getPromptResponse()` | `HX-Prompt` | The answer of the user, with the [hx-prompt](https://four.htmx.org/extensions/hx-prompt) extension |
+
+The `get` methods return `null` if the header is missing or the element has no ID.
+
+### In a view
+
+The `HtmxRequest` object is also exposed as a model attribute named `htmxRequest`, so you can access it directly in your views, such as Thymeleaf templates:
+
+```html
+<div th:if="${htmxRequest.isHtmxRequest()}">It is an htmx Request</div>
+```
+
+---
+
+## Response headers
+
+> Set the htmx response headers with HtmxResponse, special views or annotations.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/response-headers/
+
+There are two ways to set [htmx response headers](https://four.htmx.org/reference/headers#response) in controller methods:
+
+- Use [`HtmxResponse`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxResponse.html)
+  as controller method argument, in combination with different views as return value. This is more flexible and allows
+  you to dynamically set the response headers based on the request.
+- Use [annotations](#annotations), e.g. `@HxTrigger`.
+
+### HtmxResponse and views
+
+Most of the headers can be set by using `HtmxResponse` as controller method argument, except for some control flow
+response headers such as [HX-Redirect](https://four.htmx.org/reference/headers/HX-Redirect). For these response headers,
+you have to use a corresponding view as return value of the controller method:
+
+- [`HtmxRedirectView`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxRedirectView.html) - sets the [HX-Redirect](https://four.htmx.org/reference/headers/HX-Redirect) header to do a client-side redirect.
+- [`HtmxLocationRedirectView`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxLocationRedirectView.html) - sets the [HX-Location](https://four.htmx.org/reference/headers/HX-Location) header to do a client-side redirect without reloading the whole page.
+- [`HtmxRefreshView`](https://javadoc.io/doc/io.github.wimdeblauwe/htmx-spring-boot/latest/io/github/wimdeblauwe/htmx/spring/boot/mvc/HtmxRefreshView.html) - sets the [HX-Refresh](https://four.htmx.org/reference/headers/HX-Refresh) header to do a client-side refresh of the current page.
+
+By default, `HtmxLocationRedirectView` puts the new page in the `body`. Use `setTarget`, `setSwap` and `setSelect` to put
+it, or a part of it, somewhere else, and `setHeaders` to add headers to the request for that page.
+
+#### Special view names
+
+For these views, there is also a special view name handling if you prefer to return a view name instead of a view instance:
+
+- Redirect URLs can be specified via `redirect:htmx:`, e.g. `redirect:htmx:/path`, which causes htmx to perform a redirect to the specified URL.
+- Location redirect URLs can be specified via `redirect:htmx:location:`, e.g. `redirect:htmx:location:/path`, which causes htmx to perform a client-side redirect without reloading the entire page.
+- A refresh of the current page can be specified using `refresh:htmx`.
+
+For example, this form is submitted with htmx:
+
+```html
+<form hx-post="/user/123" hx-swap="outerHTML">
+    <input name="name">
+    <button type="submit">Save</button>
+</form>
+```
+
+If there are validation errors, the response replaces the form. Otherwise, htmx redirects to the list of users:
+
+```java
+@HxRequest
+@PostMapping("/user/{id}")
+public String user(@PathVariable Long id, @ModelAttribute @Valid UserForm form,
+                   BindingResult bindingResult, RedirectAttributes redirectAttributes,
+                   HtmxResponse htmxResponse) {
+
+    if (bindingResult.hasErrors()) {
+        return "user/form";
+    }
+
+    // update user ...
+    redirectAttributes.addFlashAttribute("successMessage", "User has been successfully updated.");
+    htmxResponse.addTrigger("user-updated");
+
+    return "redirect:htmx:/user/list";
+}
+```
+
+### Annotations
+
+Use an annotation on a controller method if the value of the header is always the same. Each annotation has a matching
+method on `HtmxResponse`, for a value that depends on the request:
+
+| Header | Annotation | `HtmxResponse` | What it does |
+|---|---|---|---|
+| [HX-Trigger](#hx-trigger) | `@HxTrigger` | `addTrigger` | Triggers events in the browser |
+| [HX-Push-Url](#hx-push-url) | `@HxPushUrl` | `setPushUrl` | Adds a URL to the browser history |
+| [HX-Replace-Url](#hx-replace-url) | `@HxReplaceUrl` | `setReplaceUrl` | Replaces the current URL |
+| [HX-Retarget](#hx-retarget) | `@HxRetarget` | `setRetarget` | Puts the response in another element |
+| [HX-Reselect](#hx-reselect) | `@HxReselect` | `setReselect` | Uses only a part of the response |
+| [HX-Reswap](#hx-reswap) | `@HxReswap` | `setReswap` | Changes how the response is put on the page |
+
+The last three override the `hx-target`, `hx-select` and `hx-swap` attributes of the element that made the request.
+
+#### HX-Trigger
+
+The [HX-Trigger](https://four.htmx.org/reference/headers/HX-Trigger) header makes htmx trigger one or more events after
+the response is swapped into the page. This is how a response can update other parts of the page:
+
+```java
+@HxRequest
+@HxTrigger("userUpdated") // the event 'userUpdated' will be triggered by htmx
+@GetMapping("/users")
+public String users() {
+    return "view";
+}
+```
+
+The event is triggered on the element that made the request, and bubbles up from there. So another element can listen to
+it with `from:body`. This one then updates itself:
+
+```html
+<div hx-get="/users/count" hx-trigger="userUpdated from:body"></div>
+```
+
+For several events, use `@HxTrigger({"userUpdated", "countChanged"})`, or call `addTrigger` several times.
+
+An event can also have details, which the annotation does not support. They are written as JSON, with the
+[JSON mapper](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/reference/json-mapper.md) of the library:
+
+```java
+htmxResponse.addTrigger("userUpdated", Map.of("id", 123, "name", "Ada"));
+```
+
+JavaScript finds them in `event.detail`:
+
+```js
+document.body.addEventListener('userUpdated', event => {
+    console.log(event.detail.name);
+});
+```
+
+#### HX-Push-Url
+
+The [HX-Push-Url](https://four.htmx.org/reference/headers/HX-Push-Url) header adds a new entry to the browser history and
+shows its URL in the address bar. The user can go back to the previous URL with the back button.
+
+| Annotation | Result |
+|---|---|
+| `@HxPushUrl` | Pushes the URL of the request, including the query string |
+| `@HxPushUrl("/users/123")` | Pushes that URL |
+| `@HxPushUrl(HtmxValue.FALSE)` | Pushes nothing, also if the element has `hx-push-url` or is boosted |
+
+A URL that starts with a slash is relative to the context path of your application. Use `contextRelative = false` if you
+don't want that.
+
+With `HtmxResponse`, use `setPushUrl("/users/123")`, or `preventHistoryUpdate()` to push nothing. There,
+`setContextRelative(false)` turns off the context path for `setPushUrl` and `setReplaceUrl`.
+
+#### HX-Replace-Url
+
+The [HX-Replace-Url](https://four.htmx.org/reference/headers/HX-Replace-Url) header changes the URL in the address bar
+without a new entry in the browser history. The back button then skips the old URL. This is useful for the filters of a
+list, for example.
+
+`@HxReplaceUrl` has the same options as `@HxPushUrl`: no value for the URL of the request, a URL, or `HtmxValue.FALSE`.
+The URL must have the same origin as the current page.
+
+A response can push or replace a URL, not both. With `HtmxResponse`, the last call of `setPushUrl` or `setReplaceUrl`
+counts.
+
+#### HX-Retarget
+
+The [HX-Retarget](https://four.htmx.org/reference/headers/HX-Retarget) header puts the response in another element than
+the element was going to use. The value is a CSS selector:
+
+```java
+@HxRetarget("#error-message")
+```
+
+See [Exceptions](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/exceptions.md) for an example.
+
+#### HX-Reselect
+
+The [HX-Reselect](https://four.htmx.org/reference/headers/HX-Reselect) header selects the part of the response that htmx
+puts on the page. The value is a CSS selector for the HTML of the response. With this annotation, the method can return a
+full page, while htmx only uses the list:
+
+```java
+@HxReselect("#user-list")
+```
+
+#### HX-Reswap
+
+The [HX-Reswap](https://four.htmx.org/reference/headers/HX-Reswap) header changes how htmx puts the response on the page.
+This example adds the response after the last child of the target, and then scrolls to the bottom of the target:
+
+```java
+@HxReswap(value = HxSwapType.APPEND, scroll = HxReswap.Position.BOTTOM)
+```
+
+With `HtmxResponse`:
+
+```java
+htmxResponse.setReswap(HtmxReswap.append().scroll(HtmxReswap.Position.BOTTOM));
+```
+
+These are the values of `HxSwapType`. `HtmxReswap` has a method for each of them, such as `outerHtml()`:
+
+| Value | What htmx does with the response |
+|---|---|
+| `DEFAULT` | Uses the default of htmx, which is `INNER_HTML` unless you changed `htmx.config.defaultSwap` |
+| `INNER_HTML` | Replaces the content of the target |
+| `OUTER_HTML` | Replaces the target itself |
+| `TEXT_CONTENT` | Replaces the content of the target with the response as text, not as HTML |
+| `BEFORE` | Inserts it before the target |
+| `PREPEND` | Inserts it before the first child of the target |
+| `APPEND` | Inserts it after the last child of the target |
+| `AFTER` | Inserts it after the target |
+| `INNER_MORPH` | Changes the content of the target to match the response, and keeps state and focus |
+| `OUTER_MORPH` | Changes the target itself to match the response, and keeps state and focus |
+| `OUTER_SYNC` | Updates the attributes of the target and replaces its children. The target stays on the page |
+| `UPSERT` | Updates existing elements by ID and inserts new ones. Needs the [hx-upsert](https://four.htmx.org/extensions/hx-upsert) extension |
+| `DELETE` | Removes the target, and ignores the response |
+| `NONE` | Nothing. Out of band swaps still work |
+
+`BEFORE_BEGIN`, `AFTER_BEGIN`, `BEFORE_END` and `AFTER_END` are the old names of `BEFORE`, `PREPEND`, `APPEND` and
+`AFTER`, and are deprecated.
+
+You can combine the value with these options. `HtmxReswap` has methods with the same names:
+
+| Option | What it does |
+|---|---|
+| `swap` | The time to wait before the swap, in milliseconds (a `Duration` for `HtmxReswap`) |
+| `settle` | The time to wait between the swap and the settle phase, in milliseconds (a `Duration` for `HtmxReswap`) |
+| `transition` | Uses the [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transitions_API) for the swap |
+| `scroll` | Scrolls the target to its `TOP` or `BOTTOM` |
+| `scrollTarget` | A CSS selector for another element to use for `scroll` |
+| `show` | Scrolls the page until the `TOP` or `BOTTOM` of the target is visible. `NONE` turns this off for boosted links and forms, which use `TOP` |
+| `showTarget` | A CSS selector for another element to use for `show` |
+| `focusScroll` | Whether the page scrolls to the element that has the focus after the swap |
+| `target` | A CSS selector for another target, like [HX-Retarget](#hx-retarget) |
+| `strip` | Removes the outer element of the response, and only uses its content |
+| `ignoreTitle` | Doesn't change the title of the page, also if the response has a `<title>` |
+| `swapEmpty` | Also does the swap if the response has no content left for the target, for example because it only has out of band swaps. The target is then emptied |
+
+---
+
+## HTML fragments
+
+> Return several HTML fragments in one response, for out of band swaps.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/html-fragments/
+
+In Spring MVC, view rendering typically involves specifying one view and one model. However, in htmx a common capability is to send multiple HTML fragments that
+htmx can use to update different parts of the page, which is called [Out Of Band Swaps](https://four.htmx.org/docs#out-of-band-swaps). Spring offers the ability to return
+multiple HTML fragments using `Collection<ModelAndView>` or `FragmentsRendering` as return type of controller methods. Further information on this can be found in the
+Spring Framework documentation under [HTML Fragments](https://docs.spring.io/spring-framework/reference/web/webmvc-view/mvc-fragments.html).
+
+For example, this button updates the list, but the number of users is somewhere else on the page:
+
+```html
+<span id="user-count"></span>
+
+<button hx-get="/users" hx-target="#user-list">Refresh</button>
+<div id="user-list"></div>
+```
+
+So the response needs both. The list goes to the target of the button, and `hx-swap-oob` makes htmx replace the element
+with the same `id`:
+
+```html
+<!-- users/list -->
+<ul>
+    <li>Ada</li>
+    <li>Grace</li>
+</ul>
+
+<!-- users/count -->
+<span id="user-count" hx-swap-oob="true">2</span>
+```
+
+Example with `FragmentsRendering`:
+
+```java
+@HxRequest
+@GetMapping("/users")
+public View users(Model model) {
+    model.addAttribute("users", userRepository.findAll());
+    model.addAttribute("count", userRepository.count());
+
+    return FragmentsRendering
+            .with("users/list")
+            .fragment("users/count")
+            .build();
+}
+```
+
+Example with `Collection<ModelAndView>`:
+
+```java
+@HxRequest
+@GetMapping("/users")
+public Collection<ModelAndView> users() {
+    return List.of(
+            new ModelAndView("users/list", Map.of("users", userRepository.findAll())),
+            new ModelAndView("users/count", Map.of("count", userRepository.count()))
+    );
+}
+```
+
+With Thymeleaf, the fragments can come from a single template: see [Markup selectors](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/markup-selectors.md).
+
+### Return nothing
+
+To remove an element from the page, replace it with an empty response:
+
+```html
+<li>
+    Ada
+    <button hx-delete="/users/123" hx-target="closest li" hx-swap="outerHTML">Delete</button>
+</li>
+```
+
+Use `@ResponseBody`, so Spring does not look for a view. The annotations for the
+[response headers](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/response-headers.md#annotations) work here too:
+
+```java
+@HxRequest
+@HxTrigger("userDeleted")
+@DeleteMapping("/users/{id}")
+@ResponseBody
+public String delete(@PathVariable Long id) {
+    userRepository.deleteById(id);
+    return "";
+}
+```
+
+> **Caution**
+>
+> Don't use the status _204 No Content_ for this. htmx does not swap a 204, so the element stays on the page.
+
+---
+
+## Exceptions
+
+> Use the htmx request and response headers in exception handlers.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/exceptions/
+
+It is also possible to use `HtmxRequest` and `HtmxResponse` as method argument in handler methods annotated with `@ExceptionHandler`.
+
+For example, this button puts the users in `#user-list`, but an error has to go to `#error-message`:
+
+```html
+<div id="error-message"></div>
+
+<button hx-get="/users" hx-target="#user-list">Load users</button>
+<div id="user-list"></div>
+```
+
+The exception handler changes the target of the response:
+
+```java
+@ExceptionHandler(Exception.class)
+public String handleError(Exception ex, HtmxRequest htmxRequest, HtmxResponse htmxResponse) {
+    if (htmxRequest.isHtmxRequest()) {
+        htmxResponse.setRetarget("#error-message");
+    }
+    return "error";
+}
+```
+
+You can also add annotations on an exception handler to set [response headers](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/response-headers.md#annotations):
+
+```java
+@ExceptionHandler(Exception.class)
+@HxRetarget("#error-message")
+public String handleError(Exception ex) {
+    return "error";
+}
+```
+
+---
+
+## Overview
+
+> Choose how Spring Security answers htmx requests.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/overview/
+
+Spring Security answers requests with redirects and error pages that are meant for the browser, not for htmx.
+The library has classes for two situations:
+
+- **An htmx request after the session expired.** Without help, the login page is swapped into the request's target,
+  or a POST fails its CSRF check and the error response is swapped into it. See
+  [After the session expired](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/expired-session.md).
+- **A login form that is itself submitted with htmx.** Without help, htmx swaps the page Spring Security redirects to
+  after signing in, signing out or a failed attempt into the form's target. See [Signing in with htmx](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/signing-in.md).
+
+Spring Security has one authentication entry point and one access denied handler per filter chain, so pick one of the
+approaches below for those two. The login, logout and failure handlers of [Signing in with htmx](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/signing-in.md)
+can be combined with any of them.
+
+| Entry point | What an htmx request gets when authentication is needed |
+|---|---|
+| `HxRedirectToPageAuthenticationEntryPoint` | `HX-Redirect` to the page: a normal navigation to it, after which your own entry point asks the user to sign in (recommended) |
+| `HxRefreshHeaderAuthenticationEntryPoint` | `HX-Refresh`: the current page is reloaded |
+| `HxLocationRedirectAuthenticationEntryPoint` | `HX-Location` to a fixed URL: htmx loads that page with an ajax request and swaps it into the `body` |
+
+To send the CSRF token with htmx requests, see [CSRF tokens](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/csrf.md).
+
+---
+
+## After the session expired
+
+> Send the user to the login page when an htmx request is made after the session expired.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/expired-session/
+
+When the session has expired, an htmx request gets Spring Security's normal answer, which htmx cannot follow:
+a GET is redirected to the login page, which htmx swaps into the request's target, and a POST (or PUT, PATCH,
+DELETE) fails its CSRF check with a 403, and htmx swaps that error response into the target too.
+On top of that, the htmx request's URL is saved as the request to return to after signing in, and it may be a fragment
+endpoint.
+
+### Redirect to the page
+
+`HxRedirectToPageAuthenticationEntryPoint` and `HxRedirectToPageAccessDeniedHandler` answer such htmx requests with
+`HX-Redirect` to the page the request was made from (`HX-Current-URL`, or the link itself for a boosted link).
+The browser loads that page as a normal navigation, so your own entry point takes over (a login form, an OAuth2
+provider) and the page is what the user returns to after signing in.
+
+Give the entry point the one your application uses for every other request, such as the login form's:
+
+```java
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    // probably some other configurations here
+    http.formLogin(login -> login.loginPage("/login").permitAll())
+        .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(new HxRedirectToPageAuthenticationEntryPoint(
+                        new LoginUrlAuthenticationEntryPoint("/login")))
+                .accessDeniedHandler(new HxRedirectToPageAccessDeniedHandler()));
+    return http.build();
+}
+```
+
+With OAuth2 login, that is `new LoginUrlAuthenticationEntryPoint("/oauth2/authorization/<registration id>")`.
+
+- Requests that are no htmx requests go to the entry point you pass, so they behave as before. If you have an access
+  denied handler of your own, pass it to `HxRedirectToPageAccessDeniedHandler` as its delegate.
+- The entry point removes the htmx request from the `RequestCache`. Pass your own cache to its constructor if it is
+  not an `HttpSessionRequestCache`.
+- The access denied handler only answers a missing CSRF token (the session that held it is gone). Every other denial,
+  such as a signed-in user without the required role, goes to its delegate (`AccessDeniedHandlerImpl` by default).
+- Only the path and query of `HX-Current-URL` are used, so the redirect stays on your application's origin. Without a
+  usable page, `HX-Refresh` reloads the current one.
+- Why not `defaultAuthenticationEntryPointFor(entryPoint, new RequestHeaderRequestMatcher("HX-Request"))`? Spring
+  Security makes the first entry point registered that way the default for requests no other entry point claims, and
+  that registration runs before the login form's. Requests that are no htmx requests and do not ask for HTML (a
+  `fetch` without an `Accept` header, `curl`, a MockMvc test without `accept(...)`) would then get a plain 401 (the
+  entry point's no-argument constructor) instead of the redirect to the login page.
+
+### Refresh the page
+
+The older `HxRefreshHeaderAuthenticationEntryPoint` is a simpler alternative for the entry point: it answers with a
+403 and `HX-Refresh`, so htmx reloads the current page. It leaves the htmx request saved as the request to return to,
+a boosted link reloads the page the user was on rather than the one they clicked, and it does not cover a POST whose
+CSRF token expired with the session.
+See the [htmx-authentication-error-handling](https://www.wimdeblauwe.com/blog/2022/10/04/htmx-authentication-error-handling/)
+blog post for the background.
+
+```java
+var htmxRequest = new RequestHeaderRequestMatcher("HX-Request");
+http.exceptionHandling(exceptions -> exceptions
+        .defaultAuthenticationEntryPointFor(new HxRefreshHeaderAuthenticationEntryPoint(), htmxRequest));
+```
+
+---
+
+## Signing in with htmx
+
+> Submit the login form with htmx, and follow Spring Security's redirects without a full page load.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/signing-in/
+
+htmx provides a special way to send a redirect instruction to the client, keeping a success code ([200](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)) and sending a custom HTTP header from the server ([HX-Location](https://four.htmx.org/reference/headers/HX-Location) / [HX-Redirect](https://four.htmx.org/reference/headers/HX-Redirect)). Htmx correctly interprets these headers and follows the redirect, replacing the response in the page body.
+
+You can take advantage of this behavior by integrating the `HxLocationRedirectAuthenticationFailureHandler`, `HxLocationRedirectAuthenticationSuccessHandler`, `HxLocationRedirectLogoutSuccessHandler`, `HxLocationRedirectAuthenticationEntryPoint` and/or `HxLocationRedirectAccessDeniedHandler` into the `SecurityFilterChain` bean definition.
+For non-htmx requests, they redirect as usual.
+
+For example, with this login form and logout button in Thymeleaf templates, where `hx:post` also adds the
+[CSRF token](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/csrf.md):
+
+```html
+<form hx:post="@{/login}">
+    <input name="username">
+    <input name="password" type="password">
+    <button type="submit">Sign in</button>
+</form>
+```
+
+```html
+<button hx:post="@{/logout}">Sign out</button>
+```
+
+Configure the handlers like this:
+
+```java
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    // probably some other configurations here
+    return http
+            .formLogin(login -> login
+                    .failureHandler(new HxLocationRedirectAuthenticationFailureHandler("/login?failure"))
+                    .successHandler(new HxLocationRedirectAuthenticationSuccessHandler("/home?login"))
+            ).logout(logout -> logout
+                    .logoutSuccessHandler(new HxLocationRedirectLogoutSuccessHandler("/home?logout"))
+            ).exceptionHandling(handler -> handler
+                    .authenticationEntryPoint(new HxLocationRedirectAuthenticationEntryPoint("/login?unauthorized"))
+                    .accessDeniedHandler(new HxLocationRedirectAccessDeniedHandler("/error?forbidden"))
+            ).build();
+}
+```
+
+### Combine it with an expired session
+
+`HxLocationRedirectAuthenticationEntryPoint` and `HxLocationRedirectAccessDeniedHandler` take the place of
+[the classes for an expired session](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/security/expired-session.md): there is one entry point and one access denied
+handler. To sign in with htmx and handle an expired session, combine the login, logout and failure handlers with those
+instead:
+
+```java
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    // probably some other configurations here
+    return http
+            .formLogin(login -> login
+                    .loginPage("/login")
+                    .permitAll()
+                    .failureHandler(new HxLocationRedirectAuthenticationFailureHandler("/login?failure"))
+                    .successHandler(new HxLocationRedirectAuthenticationSuccessHandler("/home?login"))
+            ).logout(logout -> logout
+                    .logoutSuccessHandler(new HxLocationRedirectLogoutSuccessHandler("/home?logout"))
+            ).exceptionHandling(exceptions -> exceptions
+                    .authenticationEntryPoint(new HxRedirectToPageAuthenticationEntryPoint(
+                            new LoginUrlAuthenticationEntryPoint("/login")))
+                    .accessDeniedHandler(new HxRedirectToPageAccessDeniedHandler())
+            ).build();
+}
+```
+
+The success handler sends the user back to the request Spring Security saved, which is then the page, and to
+`/home?login` when nothing was saved.
+
+### Boosted redirects
+
+You can use the provided `HxLocationBoostedRedirectStrategy` as the second parameter in the handlers, instructing the client to include the [HX-Boosted](https://four.htmx.org/reference/headers/HX-Boosted) header in the new request. This can be useful if you want to take advantage of existing controller optimizations, for example, rendering a fragment instead of the full page for non-boosted, htmx-driven requests:
+
+```java
+@GetMapping("/login")
+String login(HtmxRequest request) {
+    return request.isHtmxRequest() && !request.isBoosted()
+            ? "pages/login :: content"
+            : "pages/login";
+}
+```
+
+---
+
+## Dialect
+
+> Use Thymeleaf expressions in htmx attributes, inline maps in hx:vals, and your own attributes.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/dialect/
+
+The Thymeleaf dialect of `htmx-spring-boot-thymeleaf` has appropriate processors that enable Thymeleaf to perform
+calculations and expressions in htmx-related attributes.
+
+See [Attribute Reference](https://four.htmx.org/reference/attributes) for the related htmx documentation.
+
+> **Note**
+>
+> The `:` colon instead of the typical hyphen.
+>
+> - `hx:get`: This is a Thymeleaf processing enabled attribute
+> - `hx-get`: This is just a static attribute if you don't need the Thymeleaf processing
+
+For example, this Thymeleaf template:
+
+```html
+<div hx:get="@{/users/{id}(id=${userId})}" hx-target="#otherElement">Load user details</div>
+```
+
+Will be rendered as:
+
+```html
+<div hx-get="/users/123" hx-target="#otherElement">Load user details</div>
+```
+
+> **Caution**
+>
+> Be careful about using `#` in the value. If you do `hx:target="#mydiv"`, then this will not work as Thymeleaf uses
+> the `#` symbol for translation keys. Either use `hx-target="#mydiv"` or `hx:target="${'#mydiv'}"`.
+
+### Maps in hx:vals
+
+The [hx-vals](https://four.htmx.org/reference/attributes/hx-vals) attribute allows to add to the parameters that will be submitted
+with the AJAX request. The value of the attribute should be a JSON string.
+
+The library makes it a bit easier to write such a JSON string by adding support for inline maps.
+
+For example, this Thymeleaf expression:
+
+```html
+<div hx:vals="${ {id: user.id } }"></div>
+```
+
+will render as follows, if `user.id` has the value `1234`:
+
+```html
+<div hx-vals="{&quot;id&quot;:1234}"></div>
+```
+
+You can use multiple values like this:
+
+```html
+<div hx:vals="${ {id: user.id, groupId: group.id } }"></div>
+```
+
+Entries with a `null` value are left out.
+
+### Custom attributes
+
+The Thymeleaf dialect has corresponding processors for most of the core `hx-*` attributes, as well as for those from the [official extensions](https://four.htmx.org/extensions).
+However, if you need an attribute that is not supported out of the box (e.g. from a custom extension), you can register it by customizing the dialect through an `HtmxDialectCustomizer` bean:
+
+```java
+@Bean
+HtmxDialectCustomizer htmxDialectCustomizer() {
+    return dialect -> dialect
+            .registerCustomAttribute("my-attribute")
+            .registerCustomCsrfAttribute("my-csrf-attribute")
+            .registerCustomCsrfAttribute("my-csrf-on-post-attribute", value -> value.equals("post"));
+}
+```
+
+- The first registers `my-attribute` as a custom attribute. You can use `hx:my-attribute="${someValue}"` in the Thymeleaf template, and it is rendered as `hx-my-attribute`.
+- The second registers `my-csrf-attribute` as a CSRF-aware attribute. You can use `hx:my-csrf-attribute="${someValue}"` in the Thymeleaf template, and the [CSRF token](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/csrf.md) is automatically rendered into the `hx-headers` attribute of the HTML element.
+- The third registers `my-csrf-on-post-attribute` as a conditional CSRF-aware attribute. You can use `hx:my-csrf-on-post-attribute="${someValue}"` in the Thymeleaf template, and the CSRF token is automatically rendered into the `hx-headers` attribute of the HTML element, but only if the value of the attribute is `post`.
+
+---
+
+## Markup selectors
+
+> Return only parts of a Thymeleaf template, alone or as several HTML fragments.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/markup-selectors/
+
+The Thymeleaf integration for Spring supports the specification of a [Markup Selector](https://www.thymeleaf.org/doc/tutorials/3.0/usingthymeleaf.html#appendix-c-markup-selector-syntax)
+for views. The Markup Selector will be used for selecting the section
+of the template that should be processed, discarding the rest of the template.
+This is quite handy when it comes to htmx and for example [Out Of Band Swaps](https://four.htmx.org/docs#out-of-band-swaps),
+where you only have to return parts of your template.
+
+For example, the template `users` has a fragment `list` and a fragment `count`:
+
+```html
+<span id="user-count" th:fragment="count" hx-swap-oob="true" th:text="${count}"></span>
+
+<button hx:get="@{/users}" hx-target="#user-list" hx-swap="outerHTML">Refresh</button>
+<ul id="user-list" th:fragment="list">
+    <li th:each="user : ${users}" th:text="${user.name}"></li>
+</ul>
+```
+
+The following method is called for the button. It combines the two fragments via `FragmentsRendering`, each with its own
+Markup Selector:
+
+```java
+@HxRequest
+@GetMapping("/users")
+public View users(Model model) {
+    model.addAttribute("users", userRepository.findAll());
+    model.addAttribute("count", userRepository.count());
+
+    return FragmentsRendering
+            .with("users :: list")
+            .fragment("users :: count")
+            .build();
+}
+```
+
+This is also possible using `Collection<ModelAndView>` as return type:
+
+```java
+@HxRequest
+@GetMapping("/users")
+public Collection<ModelAndView> users() {
+    return List.of(
+            new ModelAndView("users :: list", Map.of("users", userRepository.findAll())),
+            new ModelAndView("users :: count", Map.of("count", userRepository.count()))
+    );
+}
+```
+
+See [HTML fragments](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/controllers/html-fragments.md) for more about returning several fragments.
+
+---
+
+## CSRF tokens
+
+> The dialect adds the CSRF token of Spring Security to htmx requests that need it.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/csrf/
+
+A Cross-Site Request Forgery (CSRF) attack tricks an authenticated user into performing unintended state-changing actions in a web application.
+
+By default, Spring Security provides built-in protection against CSRF attacks on unsafe HTTP methods, while Thymeleaf automatically includes the required CSRF token as a hidden field in forms using `th:action`.
+
+The library extends this support to htmx by automatically injecting the CSRF token into the request headers through the `hx-headers` attribute of elements using `hx:post`, `hx:put`, `hx:patch`, or `hx:delete`, even if the element is not part of a form.
+
+For example, this Thymeleaf template:
+
+```html
+<a hx:post="@{/logout}">Log out</a>
+```
+
+Will be rendered as:
+
+```html
+<a hx-post="/logout" hx-headers="{&quot;X-CSRF-TOKEN&quot;:&quot;abc123&quot;}">Log out</a>
+```
+
+Values that are already in `hx-headers` are kept.
+
+> **Note**
+>
+> Use the attributes with a colon. The library does not see a static attribute such as `hx-post`, so it gets no token.
+
+You can do the same for [your own attributes](https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/thymeleaf/dialect.md#custom-attributes).
+
+### Requests without these attributes
+
+For static attributes, or requests from your own JavaScript with `htmx.ajax()`, add the token to every htmx request
+instead. Put it in the `<head>` of the page:
+
+```html
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+```
+
+And add it to the headers when htmx prepares a request:
+
+```js
+document.addEventListener('htmx:config:request', event => {
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const headerName = document.querySelector('meta[name="_csrf_header"]').content;
+    event.detail.ctx.request.headers[headerName] = token;
+});
+```
+
+This also works with `htmx-spring-boot` and another template engine, if you write the `<meta>` tags in its syntax.
+
+---
+
+## JSON mapper
+
+> Customize how JSON values are written to htmx response headers.
+
+Source: https://wimdeblauwe.github.io/htmx-spring-boot/6.2.0-SNAPSHOT/reference/json-mapper/
+
+The `JsonMapper` used to serialize JSON values written to htmx response headers (e.g. `HX-Trigger`)
+can be customized by overriding the bean named `htmxJsonMapper`:
+
+```java
+@Bean(defaultCandidate = false)
+JsonMapper htmxJsonMapper() {
+    return JsonMapper.builder()
+                     // header values must be ASCII, so keep escaping non-ASCII characters
+                     .enable(JsonWriteFeature.ESCAPE_NON_ASCII)
+                     // your customizations
+                     .build();
+}
+```
+
+With `defaultCandidate = false`, Spring Boot still creates its own `JsonMapper` for the rest of your application.
