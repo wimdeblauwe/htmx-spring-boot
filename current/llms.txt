@@ -1,0 +1,43 @@
+# htmx-spring-boot
+
+> Spring Boot library for htmx: annotations, controller method arguments and views for the htmx request and response
+> headers, htmx-friendly Spring Security handlers, and a Thymeleaf dialect for the htmx attributes. Works with Spring MVC.
+
+These docs describe version 6.1.1, for htmx 4. The docs of other versions live next to this one, at /<version>/.
+Version 5.x is for htmx 2: its docs are the README.md of the 5.x branch on GitHub.
+
+Use `htmx-spring-boot-thymeleaf` in a project with Thymeleaf templates, and `htmx-spring-boot` in any other project.
+Adding the dependency is enough to activate the library.
+
+## Start here
+
+- [Introduction](https://wimdeblauwe.github.io/htmx-spring-boot/current/index.md): Spring Boot and Thymeleaf library for htmx 4.x and later.
+- [Getting started](https://wimdeblauwe.github.io/htmx-spring-boot/current/getting-started.md): Add the library to a Spring Boot project, with or without Thymeleaf.
+
+## Controllers
+
+- [Mapping requests](https://wimdeblauwe.github.io/htmx-spring-boot/current/controllers/mapping-requests.md): Call a controller method only for requests that are made by htmx.
+- [Request headers](https://wimdeblauwe.github.io/htmx-spring-boot/current/controllers/request-headers.md): Read the htmx request headers in a controller method or a template.
+- [Response headers](https://wimdeblauwe.github.io/htmx-spring-boot/current/controllers/response-headers.md): Set the htmx response headers with HtmxResponse, special views or annotations.
+- [HTML fragments](https://wimdeblauwe.github.io/htmx-spring-boot/current/controllers/html-fragments.md): Return several HTML fragments in one response, for out of band swaps.
+- [Exceptions](https://wimdeblauwe.github.io/htmx-spring-boot/current/controllers/exceptions.md): Use the htmx request and response headers in exception handlers.
+
+## Spring Security
+
+- [Overview](https://wimdeblauwe.github.io/htmx-spring-boot/current/security/overview.md): Choose how Spring Security answers htmx requests.
+- [After the session expired](https://wimdeblauwe.github.io/htmx-spring-boot/current/security/expired-session.md): Send the user to the login page when an htmx request is made after the session expired.
+- [Signing in with htmx](https://wimdeblauwe.github.io/htmx-spring-boot/current/security/signing-in.md): Submit the login form with htmx, and follow Spring Security's redirects without a full page load.
+
+## Thymeleaf
+
+- [Dialect](https://wimdeblauwe.github.io/htmx-spring-boot/current/thymeleaf/dialect.md): Use Thymeleaf expressions in htmx attributes, inline maps in hx:vals, and your own attributes.
+- [Markup selectors](https://wimdeblauwe.github.io/htmx-spring-boot/current/thymeleaf/markup-selectors.md): Return only parts of a Thymeleaf template, alone or as several HTML fragments.
+- [CSRF tokens](https://wimdeblauwe.github.io/htmx-spring-boot/current/thymeleaf/csrf.md): The dialect adds the CSRF token of Spring Security to htmx requests that need it.
+
+## Reference
+
+- [JSON mapper](https://wimdeblauwe.github.io/htmx-spring-boot/current/reference/json-mapper.md): Customize how JSON values are written to htmx response headers.
+
+## Optional
+
+- [All docs in one file](https://wimdeblauwe.github.io/htmx-spring-boot/current/llms-full.txt): every page above, in this order.
