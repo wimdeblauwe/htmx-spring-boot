@@ -22,14 +22,14 @@ Maven:
 <dependency>
     <groupId>io.github.wimdeblauwe</groupId>
     <artifactId>htmx-spring-boot-thymeleaf</artifactId>
-    <version>6.1.1</version>
+    <version>6.1.2</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'io.github.wimdeblauwe:htmx-spring-boot-thymeleaf:6.1.1'
+implementation 'io.github.wimdeblauwe:htmx-spring-boot-thymeleaf:6.1.2'
 ```
 
 ## Without Thymeleaf
@@ -42,14 +42,14 @@ Maven:
 <dependency>
     <groupId>io.github.wimdeblauwe</groupId>
     <artifactId>htmx-spring-boot</artifactId>
-    <version>6.1.1</version>
+    <version>6.1.2</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'io.github.wimdeblauwe:htmx-spring-boot:6.1.1'
+implementation 'io.github.wimdeblauwe:htmx-spring-boot:6.1.2'
 ```
 
 ## Add htmx to your pages

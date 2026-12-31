@@ -3,7 +3,7 @@
 > Spring Boot library for htmx: annotations, controller method arguments and views for the htmx request and response
 > headers, htmx-friendly Spring Security handlers, and a Thymeleaf dialect for the htmx attributes. Works with Spring MVC.
 
-These docs describe version 6.1.1, for htmx 4. The docs of other versions live next to this one, at /<version>/.
+These docs describe version 6.1.2, for htmx 4. The docs of other versions live next to this one, at /<version>/.
 Version 5.x is for htmx 2: its docs are the README.md of the 5.x branch on GitHub.
 
 Use `htmx-spring-boot-thymeleaf` in a project with Thymeleaf templates, and `htmx-spring-boot` in any other project.
