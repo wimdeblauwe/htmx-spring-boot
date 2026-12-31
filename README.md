@@ -26,7 +26,7 @@ The sources of the documentation are in [docs](docs/README.md).
 
 | Library version                                                                       | htmx     | Spring Boot  | Minimum Java version | Documentation                                                                          |
 |---------------------------------------------------------------------------------------|----------|--------------|----------------------|----------------------------------------------------------------------------------------|
-| [6.1.1](https://github.com/wimdeblauwe/htmx-spring-boot/releases/tag/6.1.1)           | 4.x      | 4.2.x        | 17                   | [Documentation](https://wimdeblauwe.github.io/htmx-spring-boot/6.1.1/)      |
+| [6.1.2](https://github.com/wimdeblauwe/htmx-spring-boot/releases/tag/6.1.2)           | 4.x      | 4.2.x        | 17                   | [Documentation](https://wimdeblauwe.github.io/htmx-spring-boot/6.1.2/)      |
 | [6.0.3](https://github.com/wimdeblauwe/htmx-spring-boot/releases/tag/6.0.3)           | 4.x      | 4.1.x        | 17                   | [README.md](https://github.com/wimdeblauwe/htmx-spring-boot/blob/6.0.3/README.md)      |
 | [5.2.0](https://github.com/wimdeblauwe/htmx-spring-boot/releases/tag/5.2.0)           | 1.x, 2.x | 4.0.8        | 17                   | [README.md](https://github.com/wimdeblauwe/htmx-spring-boot/blob/5.2.0/README.md)      |
 | [5.1.1](https://github.com/wimdeblauwe/htmx-spring-boot/releases/tag/5.1.1)           | 1.x, 2.x | 4.0.8        | 17                   | [README.md](https://github.com/wimdeblauwe/htmx-spring-boot/blob/5.1.1/README.md)      |
