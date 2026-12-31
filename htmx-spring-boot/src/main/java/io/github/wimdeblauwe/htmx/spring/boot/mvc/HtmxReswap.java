@@ -257,7 +257,7 @@ public class HtmxReswap {
             value.append(" transition:true");
         }
         if (focusScroll != null) {
-            value.append(" focus-scroll:").append(focusScroll);
+            value.append(" focusScroll:").append(focusScroll);
         }
         if (swap != null) {
             value.append(" swap:").append(swap.toMillis()).append("ms");
@@ -266,21 +266,19 @@ public class HtmxReswap {
             value.append(" settle:").append(settle.toMillis()).append("ms");
         }
         if (scroll != null) {
+            value.append(" scroll:").append(scroll.getValue());
             if (scroll != Position.NONE && scrollTarget != null) {
-                value.append(" scroll:").append(scrollTarget).append(":").append(scroll.getValue());
-            } else {
-                value.append(" scroll:").append(scroll.getValue());
+                value.append(" scrollTarget:").append(quoteIfNeeded(scrollTarget));
             }
         }
         if (show != null) {
+            value.append(" show:").append(show.getValue());
             if (show != Position.NONE && showTarget != null) {
-                value.append(" show:").append(showTarget).append(":").append(show.getValue());
-            } else {
-                value.append(" show:").append(show.getValue());
+                value.append(" showTarget:").append(quoteIfNeeded(showTarget));
             }
         }
         if (target != null) {
-            value.append(" target:").append(target);
+            value.append(" target:").append(quoteIfNeeded(target));
         }
         if (ignoreTitle) {
             value.append(" ignoreTitle:true");
@@ -293,6 +291,18 @@ public class HtmxReswap {
         }
 
         return value.toString().trim();
+    }
+
+    /**
+     * Quotes a selector such as {@code closest div}, because htmx ends an unquoted value at a space or a comma.
+     */
+    private static String quoteIfNeeded(String cssSelector) {
+        if (cssSelector.chars().noneMatch(c -> c == ',' || Character.isWhitespace(c))) {
+            return cssSelector;
+        }
+        // htmx has no escape character for quotes
+        String quote = cssSelector.contains("\"") ? "'" : "\"";
+        return quote + cssSelector + quote;
     }
 
     /**

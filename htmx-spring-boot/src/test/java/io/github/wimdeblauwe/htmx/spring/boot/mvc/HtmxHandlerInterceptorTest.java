@@ -137,7 +137,7 @@ class HtmxHandlerInterceptorTest {
     public void testHxReswap() throws Exception {
         mockMvc.perform(get("/hx-reswap"))
                .andExpect(status().isOk())
-               .andExpect(header().string(HX_RESWAP.getValue(), "innerHTML transition:true focus-scroll:true swap:0ms settle:500ms scroll:#scrollTarget:top show:#showTarget:bottom target:#target ignoreTitle:true strip:true swapEmpty:true"));
+               .andExpect(header().string(HX_RESWAP.getValue(), "innerHTML transition:true focusScroll:true swap:0ms settle:500ms scroll:top scrollTarget:#scrollTarget show:bottom showTarget:#showTarget target:#target ignoreTitle:true strip:true swapEmpty:true"));
     }
 
     @Test
